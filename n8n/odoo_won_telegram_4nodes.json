@@ -1,0 +1,134 @@
+{
+  "name": "VietVision Won -> Telegram & Odoo Log Note",
+  "active": false,
+  "nodes": [
+    {
+      "id": "065aa83d-2cb1-4d9e-8e8f-a325ddbd41a7",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        300
+      ],
+      "webhookId": "vietvision-won-n14",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vietvision-won-n14",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "5a22a40b-046a-469f-a465-dcdfa2763ebc",
+      "name": "Odoo Read Opp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GQU8nouGNYnNOIe9",
+          "name": "Odoo JSON-2 Bearer"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://your-instance.odoo.com/json/2/crm.lead/read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$json.body._id], fields: [\"name\", \"partner_id\", \"expected_revenue\", \"create_uid\"] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "1e7787db-82ee-4601-b89d-26388d997fbb",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "LKDSYeW4oNycT3Rh",
+          "name": "VietVision Telegram Bot"
+        }
+      },
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ \"Chúc mừng \" + ($('Odoo Read Opp').first().json.create_uid?.[1] || \"Duy Nguyễn\") + \" đã chốt thành công cơ hội \" + $('Odoo Read Opp').first().json.name + \", khách hàng \" + ($('Odoo Read Opp').first().json.partner_id?.[1] || \"\") + \", doanh thu \" + Math.round($('Odoo Read Opp').first().json.expected_revenue).toLocaleString(\"en-US\") + \" VND!\" }}",
+        "additionalFields": {}
+      }
+    },
+    {
+      "id": "4d69b87a-6b98-4b7a-b182-411d1b88ff9d",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GQU8nouGNYnNOIe9",
+          "name": "Odoo JSON-2 Bearer"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://your-instance.odoo.com/json/2/crm.lead/message_post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$(\"Webhook\").item.json.body._id], body: \"Đã gửi chúc mừng Telegram: \" + $(\"Telegram\").item.json.result.text, message_type: \"comment\", subtype_xmlid: \"mail.mt_note\" }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Odoo Read Opp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo Read Opp": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

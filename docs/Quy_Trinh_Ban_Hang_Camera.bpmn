@@ -1,0 +1,873 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Group14_A431_Refined" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.44.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:message id="Message_Lead" name="Yêu cầu tư vấn" />
+  <bpmn:message id="Message_Quote" name="Báo giá và phương án" />
+  <bpmn:message id="Message_QuoteReply" name="Phản hồi báo giá" />
+  <bpmn:message id="Message_Handover" name="Biên bản nghiệm thu và hồ sơ bảo hành" />
+  <bpmn:message id="Message_Support" name="Yêu cầu hỗ trợ/bảo hành" />
+  <bpmn:message id="Message_SupportResult" name="Kết quả hỗ trợ" />
+  <bpmn:message id="Message_WooCommerceOrder" name="Đơn hàng đã xác nhận từ WooCommerce" />
+  <bpmn:collaboration id="Collaboration_Group14">
+    <bpmn:participant id="Participant_Customer" name="KHÁCH HÀNG" />
+    <bpmn:participant id="Participant_Company" name="Doanh nghiệp camera an ninh" processRef="Process_Company" />
+    <bpmn:messageFlow id="MF_Lead" name="Yêu cầu tư vấn" sourceRef="Participant_Customer" targetRef="Start_Lead" />
+    <bpmn:messageFlow id="MF_Quote" name="Báo giá" sourceRef="S_SendQuote" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_QuoteReply" name="Phản hồi báo giá" sourceRef="Participant_Customer" targetRef="E_QuoteResponse" />
+    <bpmn:messageFlow id="MF_Handover" name="Hồ sơ bàn giao" sourceRef="C_SendDocs" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Support" name="Yêu cầu hỗ trợ" sourceRef="Participant_Customer" targetRef="Start_SupportRequest" />
+    <bpmn:messageFlow id="MF_SupportResult" name="Kết quả xử lý" sourceRef="C_NotifyResult" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_WooCommerceOrder" name="Đơn hàng WooCommerce" sourceRef="Participant_Customer" targetRef="Start_WooCommerceOrder" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" name="Quy trình CRM camera an ninh" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Company">
+      <bpmn:lane id="Lane_CSKH" name="CSKH / Bảo hành">
+        <bpmn:flowNodeRef>C_SendDocs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Followup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_SupportNeeded</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoSupport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Start_SupportRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_ReceiveSupport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_NotifyResult</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Resolved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Success</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tech" name="Kỹ thuật / Lắp đặt">
+        <bpmn:flowNodeRef>T_Survey</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_ReceivePlan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_HandoverOK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Install</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Accepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Fix</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_UpdateWarranty</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_HandleSupport</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sales" name="Tư vấn kinh doanh (Sales)">
+        <bpmn:flowNodeRef>S_Assign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Consult</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Survey</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_BuildSolution</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_SpecialPrice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Mgr_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_SendQuote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_QuoteResponse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_QuoteDecision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_RecordLost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Lost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_AdjustQuote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_NeedInstall</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_DeliverDevice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_InvoicePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_ConfirmOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Start_WooCommerceOrder</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Marketing" name="Marketing / Tiếp nhận">
+        <bpmn:flowNodeRef>Start_Lead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_CreateLead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_VerifyLead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_Classify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_LeadInfo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Unqualified</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Lead" name="Nhận yêu cầu tư vấn">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_Lead_MessageDef" messageRef="Message_Lead" />
+    </bpmn:startEvent>
+    <bpmn:task id="M_CreateLead" name="T01 Tạo Lead trên Odoo đa kênh">
+      <bpmn:documentation>Marketing tiếp nhận yêu cầu qua Website, Facebook, điện thoại hoặc Zalo; tạo hồ sơ Lead trên Odoo và ghi nhận nguồn, thông tin liên hệ, nhu cầu ban đầu.</bpmn:documentation>
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="M_VerifyLead" name="T02 Xác minh và chuẩn hóa Lead">
+      <bpmn:documentation>Kiểm tra Lead trùng, chuẩn hóa thông tin liên hệ và nhu cầu. Nếu thiếu dữ liệu, Marketing liên hệ khách hàng yêu cầu bổ sung, cập nhật hồ sơ rồi đánh giá lại.</bpmn:documentation>
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="M_Classify" name="T03 Phân loại nhóm khách hàng">
+      <bpmn:documentation>Phân loại khách hàng (Cá nhân / Hộ gia đình / Doanh nghiệp) để gán Sales Team phù hợp.</bpmn:documentation>
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:outgoing>F42</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_LeadInfo" name="Lead đủ điều kiện?" gatewayDirection="Diverging">
+      <bpmn:incoming>F42</bpmn:incoming>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Unqualified" name="Lưu Lead chăm sóc lại">
+      <bpmn:incoming>F05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="S_Assign" name="T04 Gán Sales Team &#38; tạo Opportunity">
+      <bpmn:documentation>Sales tiếp nhận Lead đủ điều kiện, chuyển thành Opportunity, liên kết khách hàng và phân công Salesperson/Sales Team phù hợp.</bpmn:documentation>
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="S_Consult" name="T05 Tư vấn nhu cầu và hẹn khảo sát">
+      <bpmn:documentation>Sales liên hệ khách hàng để xác định mục đích sử dụng, khu vực lắp đặt, số lượng dự kiến, ngân sách và thời gian triển khai. Nếu cần khảo sát, Sales thống nhất lịch với khách hàng và phối hợp Kỹ thuật.</bpmn:documentation>
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Survey" name="Cần khảo sát?" gatewayDirection="Diverging">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="S_BuildSolution" name="T07 Lập phương án và báo giá Odoo">
+      <bpmn:documentation>Sales tổng hợp nhu cầu và kết quả khảo sát (nếu có), lựa chọn thiết bị/phụ kiện/dịch vụ phù hợp, xây dựng phương án và lập hoặc điều chỉnh báo giá trên Odoo.</bpmn:documentation>
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_SpecialPrice" name="Ngoại lệ giá?" gatewayDirection="Diverging">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Mgr_Approve" name="T08 Quản lý duyệt ngoại lệ giá">
+      <bpmn:documentation>Sales Manager xem xét đề xuất ngoại lệ giá/điều khoản, ghi nhận quyết định phê duyệt hoặc yêu cầu Sales điều chỉnh phương án theo chính sách tiêu chuẩn.</bpmn:documentation>
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Approved" name="Được duyệt?" gatewayDirection="Diverging">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="S_SendQuote" name="T09 Gửi báo giá cho khách hàng" messageRef="Message_Quote">
+      <bpmn:documentation>Sales kiểm tra nội dung, thời hạn, sản phẩm, số lượng, đơn giá, thuế và điều khoản; sau đó gửi báo giá cho khách hàng và lưu dấu vết gửi.</bpmn:documentation>
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="E_QuoteResponse" name="Nhận phản hồi">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_E_QuoteResponse" messageRef="Message_QuoteReply" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="G_QuoteDecision" name="Khách hàng chọn?" gatewayDirection="Diverging">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="S_RecordLost" name="T11 Ghi nhận lý do và đóng Lost">
+      <bpmn:documentation>Nếu khách hàng từ chối, Sales chọn Lost Reason, ghi chú nguyên nhân và đóng Opportunity ở trạng thái Lost.</bpmn:documentation>
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Lost" name="Cơ hội Lost">
+      <bpmn:incoming>F23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="S_AdjustQuote" name="T10 Điều chỉnh phương án/báo giá">
+      <bpmn:documentation>Khi khách hàng yêu cầu thay đổi, Sales ghi nhận nội dung cần điều chỉnh và quay lại bước xây dựng giải pháp, lập báo giá để gửi lại.</bpmn:documentation>
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_NeedInstall" name="Cần lắp đặt?" gatewayDirection="Diverging">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F24_Yes</bpmn:outgoing>
+      <bpmn:outgoing>F24_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="S_DeliverDevice" name="T13 Giao thiết bị &#38; HD tự lắp">
+      <bpmn:documentation>Đối với đơn hàng chỉ mua thiết bị (khách hàng tự lắp đặt), bộ phận Bán hàng/Kho xuất lệnh giao hàng trên Odoo và gửi tài liệu hướng dẫn tự lắp đặt, không chuyển sang đội Kỹ thuật thi công.</bpmn:documentation>
+      <bpmn:incoming>F24_No</bpmn:incoming>
+      <bpmn:outgoing>F_Deliver_Invoice</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="S_InvoicePayment" name="T19 Xuất hóa đơn &#38; nhận thanh toán">
+      <bpmn:documentation>Sau khi nghiệm thu bàn giao (hoặc giao thiết bị thành công), Sales/Kế toán tạo Invoice từ Sales Order trên Odoo, gửi hóa đơn cho khách hàng và ghi nhận thanh toán phần còn lại.</bpmn:documentation>
+      <bpmn:incoming>F33</bpmn:incoming>
+      <bpmn:incoming>F_Deliver_Invoice</bpmn:incoming>
+      <bpmn:outgoing>F33_Next</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Survey" name="T06 Khảo sát hiện trạng lắp đặt">
+      <bpmn:documentation>Kỹ thuật khảo sát vị trí lắp camera, nguồn điện, kết nối mạng, góc quan sát, tuyến đi dây và các điều kiện thi công; ghi nhận kết quả để Sales xây dựng giải pháp.</bpmn:documentation>
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_ReceivePlan" name="T14 Kiểm tra hồ sơ &#38; lập lịch lắp">
+      <bpmn:documentation>Kỹ thuật tiếp nhận Sales Order, kết quả khảo sát, phương án, danh mục thiết bị và yêu cầu khách hàng. Kiểm tra tính đầy đủ; nếu thiếu, phối hợp Sales bổ sung.</bpmn:documentation>
+      <bpmn:incoming>F24_Yes</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_HandoverOK" name="Hồ sơ đủ?" gatewayDirection="Diverging">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+      <bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Install" name="T15 Lắp đặt, đi dây &#38; cấu hình">
+      <bpmn:documentation>Kỹ thuật triển khai lắp đặt theo phương án đã thống nhất, kết nối thiết bị và cấu hình hệ thống camera.</bpmn:documentation>
+      <bpmn:incoming>F26</bpmn:incoming>
+      <bpmn:outgoing>F28</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Test" name="T16 Kiểm tra vận hành &#38; nghiệm thu">
+      <bpmn:documentation>Kỹ thuật kiểm tra hình ảnh, kết nối, góc quan sát, lưu trữ và khả năng vận hành; lập biên bản nghiệm thu và ghi nhận kết quả.</bpmn:documentation>
+      <bpmn:incoming>F28</bpmn:incoming>
+      <bpmn:incoming>F32</bpmn:incoming>
+      <bpmn:outgoing>F29</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Accepted" name="Nghiệm thu đạt?" gatewayDirection="Diverging">
+      <bpmn:incoming>F29</bpmn:incoming>
+      <bpmn:outgoing>F30</bpmn:outgoing>
+      <bpmn:outgoing>F31</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Fix" name="T17 Khắc phục lỗi và kiểm tra lại">
+      <bpmn:documentation>Nếu nghiệm thu chưa đạt, Kỹ thuật ghi nhận lỗi, khắc phục hoặc điều chỉnh cấu hình/vị trí lắp đặt rồi thực hiện kiểm tra lại.</bpmn:documentation>
+      <bpmn:incoming>F31</bpmn:incoming>
+      <bpmn:outgoing>F32</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_UpdateWarranty" name="T18 Ghi serial, bảo hành &#38; bàn giao">
+      <bpmn:documentation>Sau nghiệm thu đạt, Kỹ thuật ghi nhận serial, ngày lắp đặt, thời hạn bảo hành; bàn giao hệ thống và hướng dẫn khách hàng sử dụng.</bpmn:documentation>
+      <bpmn:incoming>F30</bpmn:incoming>
+      <bpmn:outgoing>F33</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_HandleSupport" name="T23 Xử lý sự cố/bảo hành kỹ thuật">
+      <bpmn:documentation>Kỹ thuật kiểm tra điều kiện bảo hành, chẩn đoán sự cố, thực hiện xử lý và cập nhật kết quả. Nếu chưa đạt, tiếp tục xử lý và kiểm tra lại.</bpmn:documentation>
+      <bpmn:incoming>F43</bpmn:incoming>
+      <bpmn:incoming>F41</bpmn:incoming>
+      <bpmn:outgoing>F38</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="C_SendDocs" name="T20 Gửi hồ sơ bàn giao &#38; nhắc BH" messageRef="Message_Handover">
+      <bpmn:documentation>CSKH gửi biên bản nghiệm thu, hướng dẫn sử dụng và chính sách bảo hành; đồng thời lập lịch chăm sóc sau lắp đặt trên CRM.</bpmn:documentation>
+      <bpmn:incoming>F33_Next</bpmn:incoming>
+      <bpmn:outgoing>F34</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:task id="C_Followup" name="T21 Chăm sóc sau bán &#38; nhắc BH">
+      <bpmn:documentation>CSKH liên hệ theo lịch, kiểm tra tình trạng hệ thống và mức độ hài lòng, ghi nhận phản hồi. Nếu không phát sinh vấn đề, hoàn tất hoạt động chăm sóc; nếu khách có yêu cầu, tiếp nhận hỗ trợ.</bpmn:documentation>
+      <bpmn:incoming>F34</bpmn:incoming>
+      <bpmn:outgoing>F35</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_SupportNeeded" name="Cần hỗ trợ?" gatewayDirection="Diverging">
+      <bpmn:incoming>F35</bpmn:incoming>
+      <bpmn:outgoing>F36</bpmn:outgoing>
+      <bpmn:outgoing>F37</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_NoSupport" name="Hoàn tất chăm sóc">
+      <bpmn:incoming>F36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Start_SupportRequest" name="Nhận yêu cầu hỗ trợ">
+      <bpmn:documentation>Khách hàng chủ động liên hệ yêu cầu hỗ trợ kỹ thuật hoặc bảo hành bất kỳ lúc nào sau bàn giao.</bpmn:documentation>
+      <bpmn:outgoing>F_SupportStart</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Start_SupportRequest" messageRef="Message_Support" />
+    </bpmn:startEvent>
+    <bpmn:task id="C_ReceiveSupport" name="T22 Tiếp nhận &#38; phân công hỗ trợ">
+      <bpmn:documentation>CSKH tiếp nhận yêu cầu hỗ trợ/bảo hành, kiểm tra thông tin thiết bị và phân công Kỹ thuật xử lý.</bpmn:documentation>
+      <bpmn:incoming>F37</bpmn:incoming>
+      <bpmn:incoming>F_SupportStart</bpmn:incoming>
+      <bpmn:outgoing>F43</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="C_NotifyResult" name="T24 Thông báo kết quả cho khách" messageRef="Message_SupportResult">
+      <bpmn:documentation>CSKH thông báo kết quả xử lý cho khách hàng, ghi nhận phản hồi và xác nhận yêu cầu đã được giải quyết.</bpmn:documentation>
+      <bpmn:incoming>F38</bpmn:incoming>
+      <bpmn:outgoing>F39</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="G_Resolved" name="Xử lý đạt?" gatewayDirection="Diverging">
+      <bpmn:incoming>F39</bpmn:incoming>
+      <bpmn:outgoing>F40</bpmn:outgoing>
+      <bpmn:outgoing>F41</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Success" name="Đã xử lý hỗ trợ">
+      <bpmn:incoming>F40</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Lead" targetRef="M_CreateLead" />
+    <bpmn:sequenceFlow id="F02" sourceRef="M_CreateLead" targetRef="M_VerifyLead" />
+    <bpmn:sequenceFlow id="F03" sourceRef="M_VerifyLead" targetRef="M_Classify" />
+    <bpmn:sequenceFlow id="F42" sourceRef="M_Classify" targetRef="G_LeadInfo" />
+    <bpmn:sequenceFlow id="F04" name="Đủ" sourceRef="G_LeadInfo" targetRef="S_Assign" />
+    <bpmn:sequenceFlow id="F05" name="Chưa đủ" sourceRef="G_LeadInfo" targetRef="End_Unqualified" />
+    <bpmn:sequenceFlow id="F06" sourceRef="S_Assign" targetRef="S_Consult" />
+    <bpmn:sequenceFlow id="F07" sourceRef="S_Consult" targetRef="G_Survey" />
+    <bpmn:sequenceFlow id="F08" name="Có" sourceRef="G_Survey" targetRef="T_Survey" />
+    <bpmn:sequenceFlow id="F09" name="Không" sourceRef="G_Survey" targetRef="S_BuildSolution" />
+    <bpmn:sequenceFlow id="F10" sourceRef="T_Survey" targetRef="S_BuildSolution" />
+    <bpmn:sequenceFlow id="F11" sourceRef="S_BuildSolution" targetRef="G_SpecialPrice" />
+    <bpmn:sequenceFlow id="F12" name="Có" sourceRef="G_SpecialPrice" targetRef="Mgr_Approve" />
+    <bpmn:sequenceFlow id="F13" name="Không" sourceRef="G_SpecialPrice" targetRef="S_SendQuote" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Mgr_Approve" targetRef="G_Approved" />
+    <bpmn:sequenceFlow id="F15" name="Duyệt" sourceRef="G_Approved" targetRef="S_SendQuote" />
+    <bpmn:sequenceFlow id="F16" name="Từ chối" sourceRef="G_Approved" targetRef="S_BuildSolution" />
+    <bpmn:sequenceFlow id="F17" sourceRef="S_SendQuote" targetRef="E_QuoteResponse" />
+    <bpmn:sequenceFlow id="F18" sourceRef="E_QuoteResponse" targetRef="G_QuoteDecision" />
+    <bpmn:sequenceFlow id="F19" name="Đồng ý" sourceRef="G_QuoteDecision" targetRef="S_ConfirmOrder" />
+    <bpmn:sequenceFlow id="F20" name="Điều chỉnh" sourceRef="G_QuoteDecision" targetRef="S_AdjustQuote" />
+    <bpmn:sequenceFlow id="F21" name="Từ chối" sourceRef="G_QuoteDecision" targetRef="S_RecordLost" />
+    <bpmn:sequenceFlow id="F22" sourceRef="S_AdjustQuote" targetRef="S_BuildSolution" />
+    <bpmn:sequenceFlow id="F23" sourceRef="S_RecordLost" targetRef="End_Lost" />
+    <bpmn:sequenceFlow id="F44" sourceRef="Start_WooCommerceOrder" targetRef="S_ConfirmOrder" />
+    <bpmn:sequenceFlow id="F24" sourceRef="S_ConfirmOrder" targetRef="G_NeedInstall" />
+    <bpmn:sequenceFlow id="F24_Yes" name="Có" sourceRef="G_NeedInstall" targetRef="T_ReceivePlan" />
+    <bpmn:sequenceFlow id="F24_No" name="Tự lắp" sourceRef="G_NeedInstall" targetRef="S_DeliverDevice" />
+    <bpmn:sequenceFlow id="F_Deliver_Invoice" sourceRef="S_DeliverDevice" targetRef="S_InvoicePayment" />
+    <bpmn:sequenceFlow id="F25" sourceRef="T_ReceivePlan" targetRef="G_HandoverOK" />
+    <bpmn:sequenceFlow id="F26" name="Đủ" sourceRef="G_HandoverOK" targetRef="T_Install" />
+    <bpmn:sequenceFlow id="F27" name="Thiếu, trả Sales" sourceRef="G_HandoverOK" targetRef="S_ConfirmOrder" />
+    <bpmn:sequenceFlow id="F28" sourceRef="T_Install" targetRef="T_Test" />
+    <bpmn:sequenceFlow id="F29" sourceRef="T_Test" targetRef="G_Accepted" />
+    <bpmn:sequenceFlow id="F30" name="Đạt" sourceRef="G_Accepted" targetRef="T_UpdateWarranty" />
+    <bpmn:sequenceFlow id="F31" name="Chưa đạt" sourceRef="G_Accepted" targetRef="T_Fix" />
+    <bpmn:sequenceFlow id="F32" sourceRef="T_Fix" targetRef="T_Test" />
+    <bpmn:sequenceFlow id="F33" sourceRef="T_UpdateWarranty" targetRef="S_InvoicePayment" />
+    <bpmn:sequenceFlow id="F33_Next" sourceRef="S_InvoicePayment" targetRef="C_SendDocs" />
+    <bpmn:sequenceFlow id="F34" sourceRef="C_SendDocs" targetRef="C_Followup" />
+    <bpmn:sequenceFlow id="F35" sourceRef="C_Followup" targetRef="G_SupportNeeded" />
+    <bpmn:sequenceFlow id="F36" name="Không" sourceRef="G_SupportNeeded" targetRef="End_NoSupport" />
+    <bpmn:sequenceFlow id="F37" name="Có" sourceRef="G_SupportNeeded" targetRef="C_ReceiveSupport" />
+    <bpmn:sequenceFlow id="F_SupportStart" sourceRef="Start_SupportRequest" targetRef="C_ReceiveSupport" />
+    <bpmn:sequenceFlow id="F43" sourceRef="C_ReceiveSupport" targetRef="T_HandleSupport" />
+    <bpmn:sequenceFlow id="F38" sourceRef="T_HandleSupport" targetRef="C_NotifyResult" />
+    <bpmn:sequenceFlow id="F39" sourceRef="C_NotifyResult" targetRef="G_Resolved" />
+    <bpmn:sequenceFlow id="F40" name="Đạt" sourceRef="G_Resolved" targetRef="End_Success" />
+    <bpmn:sequenceFlow id="F41" name="Chưa đạt" sourceRef="G_Resolved" targetRef="T_HandleSupport" />
+    <bpmn:task id="S_ConfirmOrder" name="T12 Xác nhận đơn &#38; hồ sơ bàn giao">
+      <bpmn:documentation>Sales xác nhận báo giá thành Sales Order hoặc tiếp nhận đơn hàng đã xác nhận từ WooCommerce; tạo/liên kết Customer trong Odoo, kiểm tra đặt cọc và hoàn thiện hồ sơ bàn giao.</bpmn:documentation>
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:incoming>F27</bpmn:incoming>
+      <bpmn:incoming>F44</bpmn:incoming>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:startEvent id="Start_WooCommerceOrder" name="Nhận đơn WooCommerce">
+      <bpmn:outgoing>F44</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_WooCommerceOrder_MessageDef" messageRef="Message_WooCommerceOrder" />
+    </bpmn:startEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Group14">
+    <bpmndi:BPMNPlane id="BPMNPlane_Group14" bpmnElement="Collaboration_Group14">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="5980" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="5980" height="1060" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Marketing_di" bpmnElement="Lane_Marketing" isHorizontal="true">
+        <dc:Bounds x="190" y="210" width="5950" height="160" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sales_di" bpmnElement="Lane_Sales" isHorizontal="true">
+        <dc:Bounds x="190" y="370" width="5950" height="360" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tech_di" bpmnElement="Lane_Tech" isHorizontal="true">
+        <dc:Bounds x="190" y="730" width="5950" height="270" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CSKH_di" bpmnElement="Lane_CSKH" isHorizontal="true">
+        <dc:Bounds x="190" y="1000" width="5950" height="270" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Lead_di" bpmnElement="Start_Lead">
+        <dc:Bounds x="250" y="267" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="210" y="314" width="116" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="M_CreateLead_di" bpmnElement="M_CreateLead">
+        <dc:Bounds x="340" y="245" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="M_VerifyLead_di" bpmnElement="M_VerifyLead">
+        <dc:Bounds x="550" y="245" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="M_Classify_di" bpmnElement="M_Classify">
+        <dc:Bounds x="760" y="245" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_LeadInfo_di" bpmnElement="G_LeadInfo" isMarkerVisible="true">
+        <dc:Bounds x="970" y="259" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="942" y="224" width="108" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Unqualified_di" bpmnElement="End_Unqualified">
+        <dc:Bounds x="1135" y="267" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1095" y="314" width="116" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Assign_di" bpmnElement="S_Assign">
+        <dc:Bounds x="1080" y="495" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Consult_di" bpmnElement="S_Consult">
+        <dc:Bounds x="1290" y="495" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Survey_di" bpmnElement="G_Survey" isMarkerVisible="true">
+        <dc:Bounds x="1500" y="509" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1480" y="483" width="92" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_BuildSolution_di" bpmnElement="S_BuildSolution">
+        <dc:Bounds x="1800" y="495" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_SpecialPrice_di" bpmnElement="G_SpecialPrice" isMarkerVisible="true">
+        <dc:Bounds x="2015" y="509" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1997" y="483" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mgr_Approve_di" bpmnElement="Mgr_Approve">
+        <dc:Bounds x="2140" y="495" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Approved_di" bpmnElement="G_Approved" isMarkerVisible="true">
+        <dc:Bounds x="2355" y="509" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2341" y="572" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_SendQuote_di" bpmnElement="S_SendQuote">
+        <dc:Bounds x="2495" y="493" width="165" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_QuoteResponse_di" bpmnElement="E_QuoteResponse">
+        <dc:Bounds x="2725" y="517" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2698" y="564" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_QuoteDecision_di" bpmnElement="G_QuoteDecision" isMarkerVisible="true">
+        <dc:Bounds x="2820" y="509" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2858" y="483" width="110" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RecordLost_di" bpmnElement="S_RecordLost">
+        <dc:Bounds x="2965" y="388" width="160" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Lost_di" bpmnElement="End_Lost">
+        <dc:Bounds x="3185" y="406" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3168" y="452" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_AdjustQuote_di" bpmnElement="S_AdjustQuote">
+        <dc:Bounds x="2965" y="615" width="160" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_NeedInstall_di" bpmnElement="G_NeedInstall" isMarkerVisible="true">
+        <dc:Bounds x="3515" y="509" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3509.5" y="485" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_DeliverDevice_di" bpmnElement="S_DeliverDevice">
+        <dc:Bounds x="3665" y="495" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_InvoicePayment_di" bpmnElement="S_InvoicePayment">
+        <dc:Bounds x="4560" y="495" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Survey_di" bpmnElement="T_Survey">
+        <dc:Bounds x="1605" y="785" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ReceivePlan_di" bpmnElement="T_ReceivePlan">
+        <dc:Bounds x="3460" y="785" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_HandoverOK_di" bpmnElement="G_HandoverOK" isMarkerVisible="true">
+        <dc:Bounds x="3685" y="799" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3676" y="772" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Install_di" bpmnElement="T_Install">
+        <dc:Bounds x="3810" y="785" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Test_di" bpmnElement="T_Test">
+        <dc:Bounds x="4015" y="785" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Accepted_di" bpmnElement="G_Accepted" isMarkerVisible="true">
+        <dc:Bounds x="4225" y="799" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4201" y="772" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Fix_di" bpmnElement="T_Fix">
+        <dc:Bounds x="4355" y="785" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_UpdateWarranty_di" bpmnElement="T_UpdateWarranty">
+        <dc:Bounds x="4355" y="900" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_HandleSupport_di" bpmnElement="T_HandleSupport">
+        <dc:Bounds x="5500" y="785" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_SendDocs_di" bpmnElement="C_SendDocs">
+        <dc:Bounds x="4760" y="1053" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Followup_di" bpmnElement="C_Followup">
+        <dc:Bounds x="4980" y="1055" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_SupportNeeded_di" bpmnElement="G_SupportNeeded" isMarkerVisible="true">
+        <dc:Bounds x="5190" y="1069" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5176" y="1043" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoSupport_di" bpmnElement="End_NoSupport">
+        <dc:Bounds x="5198" y="1182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5161" y="1226" width="110" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_SupportRequest_di" bpmnElement="Start_SupportRequest">
+        <dc:Bounds x="5312" y="1077" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5280" y="1122" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_ReceiveSupport_di" bpmnElement="C_ReceiveSupport">
+        <dc:Bounds x="5400" y="1055" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_NotifyResult_di" bpmnElement="C_NotifyResult">
+        <dc:Bounds x="5700" y="1053" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Resolved_di" bpmnElement="G_Resolved" isMarkerVisible="true">
+        <dc:Bounds x="5920" y="1069" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5911" y="1043" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Success_di" bpmnElement="End_Success">
+        <dc:Bounds x="6035" y="1077" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6008" y="1122" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_ConfirmOrder_di" bpmnElement="S_ConfirmOrder">
+        <dc:Bounds x="3260" y="495" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_WooCommerceOrder_di" bpmnElement="Start_WooCommerceOrder">
+        <dc:Bounds x="3367" y="406" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3417" y="410" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="286" y="285" />
+        <di:waypoint x="340" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="500" y="285" />
+        <di:waypoint x="550" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="710" y="285" />
+        <di:waypoint x="760" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F42_di" bpmnElement="F42">
+        <di:waypoint x="920" y="285" />
+        <di:waypoint x="970" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="996" y="311" />
+        <di:waypoint x="996" y="535" />
+        <di:waypoint x="1080" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1008" y="420" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="1022" y="285" />
+        <di:waypoint x="1135" y="285" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1044" y="261" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="1240" y="535" />
+        <di:waypoint x="1290" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="1450" y="535" />
+        <di:waypoint x="1500" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="1526" y="561" />
+        <di:waypoint x="1526" y="825" />
+        <di:waypoint x="1605" y="825" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1538" y="670" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="1552" y="535" />
+        <di:waypoint x="1800" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1650" y="511" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="1765" y="825" />
+        <di:waypoint x="1845" y="825" />
+        <di:waypoint x="1845" y="575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1960" y="535" />
+        <di:waypoint x="2015" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="2067" y="535" />
+        <di:waypoint x="2140" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2088" y="511" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="2041" y="561" />
+        <di:waypoint x="2041" y="610" />
+        <di:waypoint x="2575" y="610" />
+        <di:waypoint x="2575" y="577" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2280" y="586" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="2300" y="535" />
+        <di:waypoint x="2355" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="2407" y="535" />
+        <di:waypoint x="2495" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2428" y="511" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="2381" y="509" />
+        <di:waypoint x="2381" y="435" />
+        <di:waypoint x="1880" y="435" />
+        <di:waypoint x="1880" y="495" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2105" y="411" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="2660" y="535" />
+        <di:waypoint x="2725" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="2761" y="535" />
+        <di:waypoint x="2820" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="2872" y="535" />
+        <di:waypoint x="3260" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3047" y="511" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="2846" y="561" />
+        <di:waypoint x="2846" y="651" />
+        <di:waypoint x="2965" y="651" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2858" y="627" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <di:waypoint x="2846" y="509" />
+        <di:waypoint x="2846" y="424" />
+        <di:waypoint x="2965" y="424" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2876" y="400" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <di:waypoint x="3045" y="687" />
+        <di:waypoint x="3045" y="712" />
+        <di:waypoint x="1905" y="712" />
+        <di:waypoint x="1905" y="575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23">
+        <di:waypoint x="3125" y="424" />
+        <di:waypoint x="3185" y="424" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F44_di" bpmnElement="F44">
+        <di:waypoint x="3385" y="442" />
+        <di:waypoint x="3385" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24">
+        <di:waypoint x="3430" y="535" />
+        <di:waypoint x="3515" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_Yes_di" bpmnElement="F24_Yes">
+        <di:waypoint x="3541" y="561" />
+        <di:waypoint x="3541" y="785" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3553" y="665" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_No_di" bpmnElement="F24_No">
+        <di:waypoint x="3567" y="535" />
+        <di:waypoint x="3665" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3592" y="511" width="46" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Deliver_Invoice_di" bpmnElement="F_Deliver_Invoice">
+        <di:waypoint x="3825" y="535" />
+        <di:waypoint x="4560" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25">
+        <di:waypoint x="3625" y="825" />
+        <di:waypoint x="3685" y="825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26">
+        <di:waypoint x="3737" y="825" />
+        <di:waypoint x="3810" y="825" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3760" y="801" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27">
+        <di:waypoint x="3711" y="851" />
+        <di:waypoint x="3711" y="918" />
+        <di:waypoint x="3385" y="918" />
+        <di:waypoint x="3385" y="575" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3510" y="894" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28">
+        <di:waypoint x="3970" y="825" />
+        <di:waypoint x="4015" y="825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29">
+        <di:waypoint x="4175" y="825" />
+        <di:waypoint x="4225" y="825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30">
+        <di:waypoint x="4251" y="851" />
+        <di:waypoint x="4251" y="940" />
+        <di:waypoint x="4355" y="940" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4280" y="916" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31">
+        <di:waypoint x="4277" y="825" />
+        <di:waypoint x="4355" y="825" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4286" y="801" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32">
+        <di:waypoint x="4430" y="785" />
+        <di:waypoint x="4430" y="752" />
+        <di:waypoint x="4095" y="752" />
+        <di:waypoint x="4095" y="785" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33">
+        <di:waypoint x="4520" y="940" />
+        <di:waypoint x="4600" y="940" />
+        <di:waypoint x="4600" y="575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_Next_di" bpmnElement="F33_Next">
+        <di:waypoint x="4725" y="535" />
+        <di:waypoint x="4795" y="535" />
+        <di:waypoint x="4795" y="1053" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F34_di" bpmnElement="F34">
+        <di:waypoint x="4930" y="1095" />
+        <di:waypoint x="4980" y="1095" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F35_di" bpmnElement="F35">
+        <di:waypoint x="5140" y="1095" />
+        <di:waypoint x="5190" y="1095" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F36_di" bpmnElement="F36">
+        <di:waypoint x="5216" y="1121" />
+        <di:waypoint x="5216" y="1182" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5162" y="1138" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F37_di" bpmnElement="F37">
+        <di:waypoint x="5242" y="1095" />
+        <di:waypoint x="5262" y="1095" />
+        <di:waypoint x="5262" y="1165" />
+        <di:waypoint x="5480" y="1165" />
+        <di:waypoint x="5480" y="1135" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5370" y="1175" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_SupportStart_di" bpmnElement="F_SupportStart">
+        <di:waypoint x="5348" y="1095" />
+        <di:waypoint x="5400" y="1095" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F43_di" bpmnElement="F43">
+        <di:waypoint x="5530" y="1055" />
+        <di:waypoint x="5530" y="865" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38">
+        <di:waypoint x="5665" y="825" />
+        <di:waypoint x="5735" y="825" />
+        <di:waypoint x="5735" y="1053" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F39_di" bpmnElement="F39">
+        <di:waypoint x="5870" y="1095" />
+        <di:waypoint x="5920" y="1095" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F40_di" bpmnElement="F40">
+        <di:waypoint x="5972" y="1095" />
+        <di:waypoint x="6035" y="1095" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5988" y="1071" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F41_di" bpmnElement="F41">
+        <di:waypoint x="5946" y="1121" />
+        <di:waypoint x="5946" y="1185" />
+        <di:waypoint x="5620" y="1185" />
+        <di:waypoint x="5620" y="865" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5755" y="1161" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Lead_di" bpmnElement="MF_Lead">
+        <di:waypoint x="268" y="125" />
+        <di:waypoint x="268" y="267" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="280" y="160" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Quote_di" bpmnElement="MF_Quote">
+        <di:waypoint x="2577" y="493" />
+        <di:waypoint x="2577" y="125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2589" y="160" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_QuoteReply_di" bpmnElement="MF_QuoteReply">
+        <di:waypoint x="2743" y="125" />
+        <di:waypoint x="2743" y="517" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2755" y="160" width="96" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Handover_di" bpmnElement="MF_Handover">
+        <di:waypoint x="4885" y="1053" />
+        <di:waypoint x="4885" y="125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4897" y="160" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Support_di" bpmnElement="MF_Support">
+        <di:waypoint x="5330" y="125" />
+        <di:waypoint x="5330" y="1077" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5342" y="160" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_SupportResult_di" bpmnElement="MF_SupportResult">
+        <di:waypoint x="5830" y="1053" />
+        <di:waypoint x="5830" y="125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5842" y="160" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_WooCommerceOrder_di" bpmnElement="MF_WooCommerceOrder">
+        <di:waypoint x="3385" y="125" />
+        <di:waypoint x="3385" y="406" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3417" y="135" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

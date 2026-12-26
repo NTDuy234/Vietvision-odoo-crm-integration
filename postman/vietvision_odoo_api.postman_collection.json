@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "CRM Nhóm 14 - Odoo 20 JSON-2 API (VietVision Security)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. crm.lead / search_read (Cơ hội Won)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "bearer {{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/json/2/crm.lead/search_read",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "json",
+            "2",
+            "crm.lead",
+            "search_read"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"domain\": [[\"stage_id.is_won\", \"=\", true]],\n  \"fields\": [\"name\", \"partner_id\", \"expected_revenue\", \"user_id\"],\n  \"limit\": 5\n}"
+        }
+      }
+    },
+    {
+      "name": "2. crm.lead / create (Lead tạo từ Postman)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "bearer {{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/json/2/crm.lead/create",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "json",
+            "2",
+            "crm.lead",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"vals_list\": [\n    {\n      \"name\": \"Lead tạo từ Postman\",\n      \"type\": \"opportunity\",\n      \"expected_revenue\": 15000000,\n      \"team_id\": 1,\n      \"user_id\": 2,\n      \"date_deadline\": \"2026-12-28\",\n      \"email_from\": \"postman.demo@vietvision.example.com\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "3. crm.lead / write (Đổi Expected Revenue)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "bearer {{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/json/2/crm.lead/write",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "json",
+            "2",
+            "crm.lead",
+            "write"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"ids\": [1],\n  \"vals\": {\n    \"expected_revenue\": 22500000\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "4. crm.lead / search_read (Request cố ý gây lỗi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "bearer {{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/json/2/crm.lead/search_read",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "json",
+            "2",
+            "crm.lead",
+            "search_read"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"domain\": [],\n  \"fields\": [\"name\", \"invalid_field_demo\"],\n  \"limit\": 1\n}"
+        }
+      }
+    }
+  ]
+}

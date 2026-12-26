@@ -1,0 +1,67 @@
+# ==============================================================================
+# CẤU HÌNH DOCKER COMPOSE - BẬT CỤM DỊCH VỤ LOCAL CHO ĐỒ ÁN CRM NHÓM 14
+# Cách bật: mở PowerShell tại thư mục 04_Tich_Hop_Local, gõ: docker compose up -d
+# Cách tắt: gõ: docker compose down (dữ liệu vẫn được giữ lại trong volumes)
+# ==============================================================================
+name: local_integrations
+
+services:
+  # 1. Hộp cơ sở dữ liệu MySQL 8.0 lưu bài viết, sản phẩm, đơn hàng cho WordPress
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-wp_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_change_me}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # 2. Hộp chạy Website WordPress + WooCommerce (mở ở http://localhost:8080)
+  wordpress:
+    image: wordpress:latest
+    depends_on:
+      - db # Chờ hộp db bật lên trước rồi wordpress mới chạy
+    ports:
+      - "8080:80" # Nối cổng 80 trong hộp ra cổng 8080 trên máy Windows
+    env_file:
+      - ../02_Scripts_Odoo/.env # Nạp ODOO_URL, ODOO_API_KEY cho file PHP đọc
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp_change_me}
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp_data:/var/www/html
+      # Gắn thư mục code PHP tự viết vào mu-plugins để WordPress tự chạy ngầm
+      - ./wp-mu-plugins:/var/www/html/wp-content/mu-plugins
+
+  # 3. Hộp chạy n8n (công cụ tự động hóa, mở ở http://localhost:5678)
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "5678:5678" # Cổng truy cập giao diện n8n trên trình duyệt
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      WEBHOOK_URL: ${N8N_PUBLIC_URL:-http://localhost:5678/}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  # 4. Hộp Cloudflare Tunnel: tạo link công khai (https://....trycloudflare.com)
+  #    nối từ Internet vào http://n8n:5678 để Odoo Cloud gọi Webhook về máy bạn
+  #    Xem link hiện tại bằng lệnh: docker compose logs cloudflared
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    depends_on:
+      - n8n
+    command: tunnel --no-autoupdate --url http://n8n:5678
+
+# Nơi lưu dữ liệu bền vững trên ổ cứng (tắt/bật Docker không bị mất dữ liệu)
+volumes:
+  db_data:
+  wp_data:
+  n8n_data:
