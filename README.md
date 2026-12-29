@@ -42,10 +42,11 @@ Hệ thống kết nối đồng bộ dữ liệu khách hàng, đơn hàng và 
    Copy-Item docker/.env.example docker/.env
    ```
 2. Điền thông tin Odoo URL, API Key, Telegram Bot Token và Chat ID vào `docker/.env`.
-3. Khởi chạy stack WordPress + MySQL + n8n:
+3. Khởi chạy stack WordPress + MySQL + n8n (tự cài sẵn WooCommerce, Contact Form 7, Storefront, dữ liệu & ảnh sản phẩm):
    ```powershell
    cd docker
-   docker compose up -d
+   docker compose down -v   # (chỉ cần nếu trước đó đã bật stack trắng)
+   docker compose up -d --build
    ```
 4. Chạy thử script đồng bộ bảo hành ở chế độ chỉ đọc (`--dry-run`):
    ```powershell

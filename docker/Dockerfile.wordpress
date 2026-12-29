@@ -1,0 +1,13 @@
+FROM wordpress:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends unzip curl ca-certificates \
+    && curl -fsSL https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip -o /tmp/wc.zip \
+    && unzip -q /tmp/wc.zip -d /usr/src/wordpress/wp-content/plugins/ \
+    && curl -fsSL https://downloads.wordpress.org/plugin/contact-form-7.latest-stable.zip -o /tmp/cf7.zip \
+    && unzip -q /tmp/cf7.zip -d /usr/src/wordpress/wp-content/plugins/ \
+    && curl -fsSL https://downloads.wordpress.org/theme/storefront.latest-stable.zip -o /tmp/sf.zip \
+    && unzip -q /tmp/sf.zip -d /usr/src/wordpress/wp-content/themes/ \
+    && rm -f /tmp/wc.zip /tmp/cf7.zip /tmp/sf.zip \
+    && chown -R www-data:www-data /usr/src/wordpress/wp-content \
+    && apt-get purge -y --auto-remove unzip \
+    && rm -rf /var/lib/apt/lists/*

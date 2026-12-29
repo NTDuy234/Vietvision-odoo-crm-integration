@@ -17,10 +17,13 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_change_me}
     volumes:
       - db_data:/var/lib/mysql
+      - ./db-init:/docker-entrypoint-initdb.d:ro
 
   # 2. Hộp chạy Website WordPress + WooCommerce (mở ở http://localhost:8080)
   wordpress:
-    image: wordpress:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.wordpress
     depends_on:
       - db # Chờ hộp db bật lên trước rồi wordpress mới chạy
     ports:
@@ -34,6 +37,7 @@ services:
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - wp_data:/var/www/html
+      - ./wp-uploads:/var/www/html/wp-content/uploads
       # Gắn thư mục code PHP tự viết vào mu-plugins để WordPress tự chạy ngầm
       - ../wordpress-plugin:/var/www/html/wp-content/mu-plugins
 
