@@ -126,7 +126,7 @@
       <bpmn:outgoing>F12</bpmn:outgoing>
       <bpmn:outgoing>F13</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="Mgr_Approve" name="T08 Quản lý duyệt ngoại lệ giá">
+    <bpmn:task id="Mgr_Approve" name="T08 Duyệt ngoại lệ giá (VV-R4 / Chatter)">
       <bpmn:documentation>Sales Manager xem xét đề xuất ngoại lệ giá/điều khoản, ghi nhận quyết định phê duyệt hoặc yêu cầu Sales điều chỉnh phương án theo chính sách tiêu chuẩn.</bpmn:documentation>
       <bpmn:incoming>F12</bpmn:incoming>
       <bpmn:outgoing>F14</bpmn:outgoing>
@@ -187,7 +187,7 @@
       <bpmn:incoming>F08</bpmn:incoming>
       <bpmn:outgoing>F10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="T_ReceivePlan" name="T14 Kiểm tra hồ sơ &#38; lập lịch lắp">
+    <bpmn:task id="T_ReceivePlan" name="T14 Lập lịch lắp (Calendar / Stage Bàn giao)">
       <bpmn:documentation>Kỹ thuật tiếp nhận Sales Order, kết quả khảo sát, phương án, danh mục thiết bị và yêu cầu khách hàng. Kiểm tra tính đầy đủ; nếu thiếu, phối hợp Sales bổ sung.</bpmn:documentation>
       <bpmn:incoming>F24_Yes</bpmn:incoming>
       <bpmn:outgoing>F25</bpmn:outgoing>
@@ -197,12 +197,12 @@
       <bpmn:outgoing>F26</bpmn:outgoing>
       <bpmn:outgoing>F27</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="T_Install" name="T15 Lắp đặt, đi dây &#38; cấu hình">
+    <bpmn:task id="T_Install" name="T15 Lắp đặt &amp; cập nhật tiến độ (Chatter)">
       <bpmn:documentation>Kỹ thuật triển khai lắp đặt theo phương án đã thống nhất, kết nối thiết bị và cấu hình hệ thống camera.</bpmn:documentation>
       <bpmn:incoming>F26</bpmn:incoming>
       <bpmn:outgoing>F28</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="T_Test" name="T16 Kiểm tra vận hành &#38; nghiệm thu">
+    <bpmn:task id="T_Test" name="T16 Nghiệm thu &amp; xác nhận (Activity)">
       <bpmn:documentation>Kỹ thuật kiểm tra hình ảnh, kết nối, góc quan sát, lưu trữ và khả năng vận hành; lập biên bản nghiệm thu và ghi nhận kết quả.</bpmn:documentation>
       <bpmn:incoming>F28</bpmn:incoming>
       <bpmn:incoming>F32</bpmn:incoming>
@@ -213,12 +213,12 @@
       <bpmn:outgoing>F30</bpmn:outgoing>
       <bpmn:outgoing>F31</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="T_Fix" name="T17 Khắc phục lỗi và kiểm tra lại">
+    <bpmn:task id="T_Fix" name="T17 Khắc phục lỗi &amp; ghi nhận (Chatter)">
       <bpmn:documentation>Nếu nghiệm thu chưa đạt, Kỹ thuật ghi nhận lỗi, khắc phục hoặc điều chỉnh cấu hình/vị trí lắp đặt rồi thực hiện kiểm tra lại.</bpmn:documentation>
       <bpmn:incoming>F31</bpmn:incoming>
       <bpmn:outgoing>F32</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="T_UpdateWarranty" name="T18 Ghi serial, bảo hành &#38; bàn giao">
+    <bpmn:task id="T_UpdateWarranty" name="T18 Ghi serial &amp; bảo hành Studio (VV-B7)">
       <bpmn:documentation>Sau nghiệm thu đạt, Kỹ thuật ghi nhận serial, ngày lắp đặt, thời hạn bảo hành; bàn giao hệ thống và hướng dẫn khách hàng sử dụng.</bpmn:documentation>
       <bpmn:incoming>F30</bpmn:incoming>
       <bpmn:outgoing>F33</bpmn:outgoing>
@@ -229,7 +229,7 @@
       <bpmn:incoming>F41</bpmn:incoming>
       <bpmn:outgoing>F38</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:sendTask id="C_SendDocs" name="T20 Gửi hồ sơ bàn giao &#38; nhắc BH" messageRef="Message_Handover">
+    <bpmn:sendTask id="C_SendDocs" name="T20 In &amp; gửi Phiếu Bàn Giao PDF" messageRef="Message_Handover">
       <bpmn:documentation>CSKH gửi biên bản nghiệm thu, hướng dẫn sử dụng và chính sách bảo hành; đồng thời lập lịch chăm sóc sau lắp đặt trên CRM.</bpmn:documentation>
       <bpmn:incoming>F33_Next</bpmn:incoming>
       <bpmn:outgoing>F34</bpmn:outgoing>
