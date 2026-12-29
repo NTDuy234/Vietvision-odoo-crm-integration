@@ -1,6 +1,6 @@
 # ==============================================================================
 # CẤU HÌNH DOCKER COMPOSE - BẬT CỤM DỊCH VỤ LOCAL CHO ĐỒ ÁN CRM NHÓM 14
-# Cách bật: mở PowerShell tại thư mục 04_Tich_Hop_Local, gõ: docker compose up -d
+# Cách bật: mở PowerShell tại thư mục docker, gõ: docker compose up -d
 # Cách tắt: gõ: docker compose down (dữ liệu vẫn được giữ lại trong volumes)
 # ==============================================================================
 name: local_integrations
@@ -26,7 +26,7 @@ services:
     ports:
       - "8080:80" # Nối cổng 80 trong hộp ra cổng 8080 trên máy Windows
     env_file:
-      - ../02_Scripts_Odoo/.env # Nạp ODOO_URL, ODOO_API_KEY cho file PHP đọc
+      - ./.env # Nạp ODOO_URL, ODOO_API_KEY cho file PHP đọc
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: wp
@@ -35,7 +35,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       # Gắn thư mục code PHP tự viết vào mu-plugins để WordPress tự chạy ngầm
-      - ./wp-mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ../wordpress-plugin:/var/www/html/wp-content/mu-plugins
 
   # 3. Hộp chạy n8n (công cụ tự động hóa, mở ở http://localhost:5678)
   n8n:

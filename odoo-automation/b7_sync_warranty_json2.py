@@ -104,7 +104,10 @@ def compute_warranty_status(warranty_end: date, today: date) -> str:
 
 def sync_warranties(dry_run: bool = False) -> dict[str, int]:
     """Đồng bộ đơn bán xác nhận sang model Studio và nhắc CSKH các hồ sơ sắp hết hạn."""
-    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    env_path = os.path.join(base_dir, ".env")
+    if not os.path.exists(env_path):
+        env_path = os.path.abspath(os.path.join(base_dir, "..", "docker", ".env"))
     load_dotenv(env_path)
 
     odoo_url = os.getenv("ODOO_URL", "").strip()

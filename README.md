@@ -49,8 +49,12 @@ Hệ thống kết nối đồng bộ dữ liệu khách hàng, đơn hàng và 
    ```
 4. Chạy thử script đồng bộ bảo hành ở chế độ chỉ đọc (`--dry-run`):
    ```powershell
+   pip install -r requirements.txt
    python odoo-automation/b7_sync_warranty_json2.py --dry-run
    ```
+5. Import nhanh workflow & API test (nếu cần demo):
+   - **n8n (`http://localhost:5678`)**: Import `n8n/odoo_won_telegram_4nodes.json`, điền Credential Odoo Bearer + Telegram Bot và bật **Active**.
+   - **Postman**: Import 2 file trong thư mục `postman/`.
 
 ---
 
